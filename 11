@@ -1,0 +1,31 @@
+#!/bin/bash
+
+# Имя: deploy.sh
+
+# Переменная окружения API_KEY_BASE64 должна быть установлена в GitHub Secrets.
+
+# Выход, если секрет не установлен
+if [ -z "$API_KEY_BASE64" ]; then
+  echo "Ошибка: Секретный ключ не найден."
+  exit 1
+fi
+
+SECRET_FILE="decoded_api_key.txt"
+
+# Декодирование строки Base64 и сохранение во временный файл
+# Используется 'base64 -d' для Linux (стандарт для GitHub Actions)
+echo "$API_KEY_BASE64" | base64 -d > "$SECRET_FILE"
+
+# Чтение декодированного ключа в переменную
+API_KEY=$(cat "$SECRET_FILE")
+
+# --- ИСПОЛЬЗУЙТЕ $API_KEY ЗДЕСЬ ---
+echo "Запуск команды с использованием декодированного ключа..."
+# Например, выполните cURL-запрос:
+# curl -H "Authorization: Bearer $API_KEY" https://api.yourserver.com/data
+
+# --- БЕЗОПАСНОЕ УДАЛЕНИЕ ---
+# Удаляем временный файл, чтобы ключ не остался в файловой системе воркера
+rm -f "$SECRET_FILE"
+
+echo "Скрипт завершен. Секретный файл удален."
